@@ -10,15 +10,12 @@ DB = {
     "port": 5432
 }
 
-# ── EXTRACT ──────────────────────────────────────────
 def extract(filepath):
     df = pd.read_csv(filepath)
     print(f"Extracted {len(df)} rows")
     return df
 
-# ── TRANSFORM ────────────────────────────────────────
 def transform(df):
-    # rename columns to clean names
     df = df.rename(columns={
         "Period":                                          "period",
         "Org Code":                                        "org_code",
@@ -35,7 +32,6 @@ def transform(df):
         "Emergency admissions via A&E - Type 1":           "emergency_admissions"
     })
 
-    # keep only columns we need
     cols = ["period", "org_code", "parent_org", "org_name",
             "attendances_type1", "attendances_type2", "attendances_other",
             "over_4hrs_type1", "over_4hrs_type2", "over_4hrs_other",
@@ -43,7 +39,6 @@ def transform(df):
     df = df[cols]
     return df
 
-# ── LOAD ──────────────────────────────────────────────
 def load(df):
     conn = psycopg2.connect(**DB)
     cur = conn.cursor()
@@ -60,7 +55,6 @@ def load(df):
     conn.close()
     print(f"Loaded {len(df)} rows into database")
 
-# ── RUN ───────────────────────────────────────────────
 df = extract(FILE)
 df = transform(df)
 load(df)
